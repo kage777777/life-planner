@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="برنامه‌ریز">
+<meta name="theme-color" content="#1f7a63">
+<title>برنامه‌ریز زندگی</title>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1c2430;--soft:#6a7585;--line:#e2e7ee;--pri:#1f7a63;--pri2:#e5f4ef;--warn:#d9822b;--bad:#d64545;--good:#1f9d6b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#19212b;--ink:#e8edf4;--soft:#97a3b4;--line:#2a3441;--pri:#3fc19f;--pri2:#16332d;--warn:#f0a050;--bad:#ff6b6b;--good:#4fd39a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#19212b;--ink:#e8edf4;--soft:#97a3b4;--line:#2a3441;--pri:#3fc19f;--pri2:#16332d;--warn:#f0a050;--bad:#ff6b6b;--good:#4fd39a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,'Segoe UI',sans-serif;font-size:14.5px;padding-bottom:84px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px}
+h1{font-size:19px;margin:0}.sub{color:var(--soft);font-size:13px;margin:2px 0 14px}
+h2{font-size:15px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+input,select,textarea,button{font-family:inherit;font-size:14px;color:var(--ink)}
+input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-width:0}
+input[type=text],input[type=number],textarea{flex:1 1 140px}
+textarea{width:100%;resize:vertical}
+button{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+button.s{padding:4px 9px;font-size:12.5px}button.d{color:var(--bad)}
+.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item .t{flex:1;white-space:pre-line}.item small{color:var(--soft);display:block;font-size:12px}
+.item.done .t b{text-decoration:line-through;color:var(--soft)}
+.late{color:var(--bad)!important}.today{color:var(--warn)!important}
+.tag{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:20px;padding:2px 10px;font-size:12px}
+nav{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+nav{overflow-x:auto}nav button{flex:1 0 auto;min-width:0;white-space:nowrap;border:0;border-radius:0;background:none;padding:11px 8px;font-size:12px;color:var(--soft)}
+details summary{cursor:pointer;color:var(--soft);font-size:12.5px;margin-top:8px}
+nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chips button{white-space:nowrap;padding:6px 12px;border-radius:20px}.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dt{display:flex;gap:4px}.dt select{padding:9px 4px}
+.kpi{text-align:center}.kpi b{display:block;font-size:17px;margin-top:3px}
+.in{color:var(--good)}.out{color:var(--bad)}
+.bar{height:7px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--pri)}
+.alert{position:fixed;top:12px;right:12px;left:12px;max-width:520px;margin:auto;background:var(--warn);color:#fff;padding:12px 14px;border-radius:12px;z-index:20;display:none;font-weight:600}
+.empty{color:var(--soft);text-align:center;padding:14px}
+label.k{font-size:12px;color:var(--soft);display:block;margin-bottom:3px}
+.f{display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<div class="alert" id="alert"></div>
+<div class="wrap">
+  <h1>برنامه‌ریز زندگی</h1>
+  <div class="sub" id="today"></div>
+  <div id="view"></div>
+</div>
+<nav id="nav"></nav>
+<script>
+const TABS=[['home','امروز'],['task','یادآوری‌ها'],['daily','روزانه'],['wo','ورزش'],['meal','غذا'],['fin','مالی'],['rep','گزارش']];
+const JM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const DN=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const WEEK=[6,0,1,2,3,4,5];
+const SLOTS=[['b','صبحانه'],['l','ناهار'],['d','شام'],['s','میان‌وعده']];
+const CATS=['غذا','حمل‌ونقل','قبض','اجاره','خرید','درمان','تفریح','حقوق','سایر'];
+const KEY='lifeplan.v1';
+let S={tasks:[],wo:{},wlog:{},meal:{},fin:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const OLD_MSCH={"6": [{"id": "ms6_0", "time": "۰۶:۳۰ تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms6_1", "time": "۰۷:۳۰ تا ۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین + ۱ لیوان آب یا چای"}, {"id": "ms6_2", "time": "۰۸:۳۰ تا ۰۹:۳۰", "name": "گینر ۱", "detail": "۱ وعده گینر (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms6_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms6_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms6_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms6_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms6_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms6_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms6_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "0": [{"id": "ms0_0", "time": "۰۶:۳۰ تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms0_1", "time": "۰۷:۳۰ تا ۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین + ۱ لیوان آب یا چای"}, {"id": "ms0_2", "time": "۰۸:۳۰ تا ۰۹:۳۰", "name": "گینر ۱", "detail": "۱ وعده گینر (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms0_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms0_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms0_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms0_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms0_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms0_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms0_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "1": [{"id": "ms1_0", "time": "۰۶:۳۰", "name": "بیدار شدن + آب", "detail": "۲ لیوان آب"}, {"id": "ms1_1", "time": "۰۷:۳۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ تخم‌مرغ آبپز + ۲ کف دست نان سنگک + مولتی‌ویتامین"}, {"id": "ms1_2", "time": "۰۹:۰۰", "name": "گینر ۱", "detail": "گینر ۱ + آب"}, {"id": "ms1_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح", "detail": "۱ موز + ۱ پیاله ماست یونانی یا ۱ لیوان شیر"}, {"id": "ms1_4", "time": "۱۴:۰۰", "name": "ناهار + امگا-۳", "detail": "۲۰۰ گرم مرغ یا گوشت + ۱۰ قاشق برنج + سالاد با روغن زیتون + امگا-۳"}, {"id": "ms1_5", "time": "۱۷:۳۰", "name": "میان‌وعده عصر", "detail": "۱ مشت مغزیجات + ۱ عدد میوه + آب"}, {"id": "ms1_6", "time": "۲۰:۰۰", "name": "شام اصلی", "detail": "۱۵۰ گرم ماهی یا مرغ + ۲ کف دست نان یا ۸ قاشق برنج + سبزیجات"}, {"id": "ms1_7", "time": "۲۱:۳۰", "name": "گینر ۲", "detail": "گینر ۲"}], "2": [{"id": "ms2_0", "time": "۰۶:۳۰ تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms2_1", "time": "۰۷:۳۰ تا ۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین + ۱ لیوان آب یا چای"}, {"id": "ms2_2", "time": "۰۸:۳۰ تا ۰۹:۳۰", "name": "گینر ۱", "detail": "۱ وعده گینر (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms2_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms2_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms2_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms2_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms2_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms2_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms2_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "3": [{"id": "ms3_0", "time": "۰۶:۳۰ تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms3_1", "time": "۰۷:۳۰ تا ۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین + ۱ لیوان آب یا چای"}, {"id": "ms3_2", "time": "۰۸:۳۰ تا ۰۹:۳۰", "name": "گینر ۱", "detail": "۱ وعده گینر (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms3_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms3_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms3_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms3_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms3_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms3_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms3_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "4": [{"id": "ms4_0", "time": "۰۶:۳۰ تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms4_1", "time": "۰۷:۳۰ تا ۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین + ۱ لیوان آب یا چای"}, {"id": "ms4_2", "time": "۰۸:۳۰ تا ۰۹:۳۰", "name": "گینر ۱", "detail": "۱ وعده گینر (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms4_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms4_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms4_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms4_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms4_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms4_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms4_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "5": [{"id": "ms5_0", "time": "۰۶:۳۰ تا ۰۷:۳۰", "name": "بیدار شدن + آب", "detail": "۲ لیوان آب"}, {"id": "ms5_1", "time": "۰۸:۰۰", "name": "صبحانه + مولتی‌ویتامین", "detail": "۳ تخم‌مرغ + ۲ کف دست نان سنگک + ۳ خرما + مولتی‌ویتامین"}, {"id": "ms5_2", "time": "۰۹:۳۰", "name": "گینر ۱", "detail": "گینر ۱ + آب"}, {"id": "ms5_3", "time": "۱۲:۰۰", "name": "میان‌وعده", "detail": "۱ موز + مغزیجات + چای یا قهوه"}, {"id": "ms5_4", "time": "۱۴:۳۰", "name": "ناهار + امگا-۳", "detail": "۲۰۰ گرم مرغ یا گوشت + ۱۰ قاشق برنج + سبزیجات + امگا-۳"}, {"id": "ms5_5", "time": "۱۷:۳۰", "name": "میان‌وعده عصر", "detail": "۱ لیوان شیر یا ماست + ۱ عدد میوه"}, {"id": "ms5_6", "time": "۲۰:۰۰", "name": "شام اصلی", "detail": "۱۵۰ گرم ماهی یا مرغ + ۲ کف دست نان یا ۸ قاشق برنج + سالاد"}, {"id": "ms5_7", "time": "۲۱:۳۰", "name": "گینر ۲", "detail": "گینر ۲"}]};
+const DEFAULT_MSCH={"6": [{"id": "ms6_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms6_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms6_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms6_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms6_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms6_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms6_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms6_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms6_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms6_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "0": [{"id": "ms0_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms0_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms0_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms0_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms0_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms0_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms0_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms0_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms0_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms0_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "1": [{"id": "ms1_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms1_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms1_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms1_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح", "detail": "۱ موز + ۱ پیاله ماست یونانی یا ۱ لیوان شیر"}, {"id": "ms1_4", "time": "۱۴:۰۰", "name": "ناهار + امگا-۳", "detail": "۲۰۰ گرم مرغ یا گوشت + ۱۰ قاشق برنج + سالاد با روغن زیتون + امگا-۳"}, {"id": "ms1_5", "time": "۱۷:۳۰", "name": "میان‌وعده عصر", "detail": "۱ مشت مغزیجات + ۱ عدد میوه + آب"}, {"id": "ms1_6", "time": "۲۰:۰۰", "name": "شام اصلی", "detail": "۱۵۰ گرم ماهی یا مرغ + ۲ کف دست نان یا ۸ قاشق برنج + سبزیجات"}, {"id": "ms1_7", "time": "۲۱:۳۰", "name": "گینر ۲", "detail": "گینر ۲"}], "2": [{"id": "ms2_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms2_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms2_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms2_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms2_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms2_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms2_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms2_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms2_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms2_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "3": [{"id": "ms3_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms3_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms3_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms3_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms3_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms3_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms3_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms3_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms3_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms3_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "4": [{"id": "ms4_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms4_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms4_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms4_3", "time": "۱۱:۳۰", "name": "میان‌وعده صبح + آب", "detail": "۱ عدد موز یا سیب + ۱ مشت کوچک مغزیجات + ۱ لیوان آب"}, {"id": "ms4_4", "time": "۱۴:۰۰ تا ۱۴:۳۰", "name": "ناهار + امگا-۳ + آب", "detail": "۱۵۰ تا ۲۰۰ گرم سینه مرغ یا گوشت کم‌چرب + ۱۰ قاشق برنج + سالاد با روغن زیتون + قرص امگا-۳ + آب"}, {"id": "ms4_5", "time": "۱۷:۰۰ تا ۱۷:۳۰", "name": "میان‌وعده عصر + آب", "detail": "میوه یا کمی نان و عسل / مغزیجات + ۱ لیوان آب"}, {"id": "ms4_6", "time": "۱۸:۳۰ تا ۱۹:۰۰", "name": "شام سبک قبل تمرین", "detail": "۱۵۰ گرم ماهی/مرغ/گوشت یا املت + ۶ تا ۸ قاشق برنج یا ۲ کف دست نان + سبزیجات (حدود ۲ ساعت قبل باشگاه)"}, {"id": "ms4_7", "time": "۲۰:۰۰ تا ۲۰:۳۰", "name": "آماده شدن برای تمرین + آب", "detail": "حدود ۲۰:۰۰ یک موز یا ۲ تا ۳ خرما + حدود ۲۰:۱۵ تا ۲۰:۳۰ حدود ۱ تا ۲ لیوان آب"}, {"id": "ms4_8", "time": "۲۱:۰۰ تا ۲۲:۱۵", "name": "تمرین در باشگاه", "detail": "گرم کردن + برنامه روزانه + نوشیدن آب بین ست‌ها به مقدار لازم"}, {"id": "ms4_9", "time": "۲۲:۳۰ تا ۲۳:۰۰", "name": "گینر ۲ + آرام‌سازی", "detail": "۱ وعده گینر (با آب یا شیر کم‌چرب) + استراحت کوتاه و آماده‌سازی برای خواب"}], "5": [{"id": "ms5_0", "time": "تا ۰۷:۰۰", "name": "بیدار شدن + آب", "detail": "۱ تا ۲ لیوان آب + آماده‌سازی شروع روز"}, {"id": "ms5_1", "time": "۰۷:۳۰", "name": "گینر ۱", "detail": "گینر ۱ (مخلوط با آب یا شیر کم‌چرب)"}, {"id": "ms5_2", "time": "۰۸:۱۵ تا ۰۸:۳۰", "name": "صبحانه اصلی + مولتی‌ویتامین", "detail": "۳ عدد تخم‌مرغ + ۲ کف دست نان سنگک + ۳ عدد خرما + ۱ عدد قرص مولتی‌ویتامین"}, {"id": "ms5_3", "time": "۱۲:۰۰", "name": "میان‌وعده", "detail": "۱ موز + مغزیجات + چای یا قهوه"}, {"id": "ms5_4", "time": "۱۴:۳۰", "name": "ناهار + امگا-۳", "detail": "۲۰۰ گرم مرغ یا گوشت + ۱۰ قاشق برنج + سبزیجات + امگا-۳"}, {"id": "ms5_5", "time": "۱۷:۳۰", "name": "میان‌وعده عصر", "detail": "۱ لیوان شیر یا ماست + ۱ عدد میوه"}, {"id": "ms5_6", "time": "۲۰:۰۰", "name": "شام اصلی", "detail": "۱۵۰ گرم ماهی یا مرغ + ۲ کف دست نان یا ۸ قاشق برنج + سالاد"}, {"id": "ms5_7", "time": "۲۱:۳۰", "name": "گینر ۲", "detail": "گینر ۲"}]};
+function seedMeals(){ // برنامه‌ی ساعتی غذا و مکمل؛ فقط روزهای خالی پر می‌شن
+  S.msch=S.msch||{};S.mlog=S.mlog||{};
+  if((S.mschVer||0)<1){for(const d in DEFAULT_MSCH)if(!(S.msch[d]&&S.msch[d].length))S.msch[d]=DEFAULT_MSCH[d]}
+  if((S.mschVer||0)<2){ // ۳ ردیف اول صبح (بیدار شدن / گینر ۱ / صبحانه)؛ فقط اگر دست‌نخورده باشند جایگزین می‌شن
+    for(const d in DEFAULT_MSCH){const L=S.msch[d];if(!L)continue;
+      const same=[0,1,2].every(i=>L[i]&&OLD_MSCH[d][i]&&L[i].id==OLD_MSCH[d][i].id&&L[i].time==OLD_MSCH[d][i].time&&L[i].name==OLD_MSCH[d][i].name&&L[i].detail==OLD_MSCH[d][i].detail);
+      if(same)for(let i=0;i<3;i++)L[i]=DEFAULT_MSCH[d][i]}
+  }
+  if((S.mschVer||0)<2){S.mschVer=2;save()}
+}
+seedMeals();
+const OLD_WO={"0": [{"id": "dw0_0", "name": "اسکوات با هالتر یا دمبل", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dw0_1", "name": "پرس پا دستگاه (Leg Press)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw0_2", "name": "پشت پا دستگاه خوابیده", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw0_3", "name": "ساق پا ایستاده با دستگاه", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dw0_4", "name": "زیرشکم خلبانی یا کرانچ شکم", "detail": "۳ ست × ۱۵ تا ۲۰ · استراحت ۴۵ ثانیه"}, {"id": "dwb0_0", "name": "اسکوات با هالتر یا دمبل", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwb0_1", "name": "پرس پا دستگاه (Leg Press)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb0_2", "name": "جلو پا دستگاه", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb0_3", "name": "ساق پا ایستاده با دستگاه", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwb0_4", "name": "زیرشکم خلبانی یا کرانچ شکم", "detail": "۳ ست × ۱۵ تا ۲۰ · استراحت ۴۵ ثانیه"}, {"id": "dwc0_0", "name": "زیربغل سیم‌کش از جلو", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc0_1", "name": "زیربغل قایقی با دستگاه یا کابل", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc0_2", "name": "زیربغل تک‌دمبل خم", "detail": "۳ ست × ۱۰ (هر دست) · استراحت ۹۰ ثانیه"}, {"id": "dwc0_3", "name": "جلوبازو هالتر یا دمبل ایستاده", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwc0_4", "name": "جلوبازو دمبل چکشی", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}], "1": [], "2": [{"id": "dw2_0", "name": "پرس بالاسینه دمبل", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw2_1", "name": "بارفیکس کمکی یا زیربغل تک‌دمبل خم", "detail": "۳ ست × ۱۰ · استراحت ۹۰ ثانیه"}, {"id": "dw2_2", "name": "نشر جانب دمبل (سرشانه)", "detail": "۴ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dw2_3", "name": "قفسه سینه سیم‌کش", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dw2_4", "name": "جلوبازو دمبل چکشی", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dw2_5", "name": "پشت‌بازو خوابیده با دمبل (هالتر خم)", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb2_0", "name": "هوازی ملایم تا متوسط (تردمیل، دوچرخه یا الپتیکال)", "detail": "۳۰ تا ۴۵ دقیقه · با شدتی که بتونی صحبت کنی"}, {"id": "dwb2_1", "name": "کشش و سرد کردن", "detail": "۵ تا ۱۰ دقیقه"}, {"id": "dwc2_0", "name": "پرس سرشانه دمبل یا دستگاه نشسته", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwc2_1", "name": "نشر جانب دمبل یا سیم‌کش", "detail": "۴ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc2_2", "name": "نشر خم دمبل (سرشانه خلفی)", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc2_3", "name": "شراگز دمبل یا هالتر (کول)", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc2_4", "name": "زیرشکم خلبانی یا کرانچ شکم + پلانک", "detail": "۳ ست × ۱۵ تا ۲۰ تکرار / ۴۵ ثانیه پلانک · استراحت ۴۵ تا ۶۰ ثانیه"}], "3": [{"id": "dw3_0", "name": "ددلیفت رومانیایی با دمبل یا هالتر", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dw3_1", "name": "لانگز با دمبل (جلو یا پا به عقب)", "detail": "۳ ست × ۱۰ (هر پا) · استراحت ۹۰ ثانیه"}, {"id": "dw3_2", "name": "جلو پا دستگاه", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw3_3", "name": "ساق پا نشسته", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dw3_4", "name": "پلانک شکم", "detail": "۳ ست × ۳۸ تا ۴۵ ثانیه · استراحت ۴۵ ثانیه"}, {"id": "dwb3_0", "name": "پرس سرشانه دمبل نشسته", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb3_1", "name": "نشر جانب دمبل (سرشانه)", "detail": "۴ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb3_2", "name": "نشر خم دمبل (سرشانه خلفی)", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwb3_3", "name": "زیربغل تک‌دمبل خم", "detail": "۳ ست × ۱۰ · استراحت ۹۰ ثانیه"}, {"id": "dwb3_4", "name": "پشت‌بازو سیم‌کش (با طناب)", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb3_5", "name": "پشت‌بازو خوابیده با دمبل", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb3_6", "name": "جلوبازو دمبل نشسته", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwc3_0", "name": "اسکوات با هالتر یا اسمیت یا دستگاه هک‌اسکوات", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwc3_1", "name": "پرس پا دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc3_2", "name": "پشت‌پا دستگاه خوابیده یا نشسته", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc3_3", "name": "جلو پا دستگاه", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc3_4", "name": "ساق پا ایستاده یا نشسته", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}], "4": [{"id": "dwb4_0", "name": "ددلیفت رومانیایی با دمبل یا هالتر", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwb4_1", "name": "پل باسن با هالتر (Hip Thrust)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb4_2", "name": "لانگز با دمبل (جلو یا پا به عقب)", "detail": "۳ ست × ۱۰ (هر پا) · استراحت ۹۰ ثانیه"}, {"id": "dwb4_3", "name": "پشت پا دستگاه خوابیده", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb4_4", "name": "ساق پا نشسته", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwb4_5", "name": "پلانک شکم", "detail": "۳ ست × ۳۰ تا ۴۵ ثانیه · استراحت ۴۵ ثانیه"}, {"id": "dwc4_0", "name": "پرس سینه دستگاه یا پرس بالاسینه دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc4_1", "name": "لت یا روئینگ دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc4_2", "name": "نشر جانب با دمبل", "detail": "۳ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc4_3", "name": "سوپرست جلوبازو و پشت‌بازو (یا هر کدام ۲ ست)", "detail": "۲ تا ۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}], "5": [], "6": [{"id": "dw6_0", "name": "پرس سینه هالتر", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dw6_1", "name": "زیربغل سیم‌کش از جلو (Lat Pulldown)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw6_2", "name": "پرس سرشانه دمبل نشسته", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw6_3", "name": "زیربغل قایقی با دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dw6_4", "name": "جلوبازو هالتر ایستاده", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dw6_5", "name": "پشت‌بازو سیم‌کش (با طناب)", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb6_0", "name": "پرس سینه هالتر", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwb6_1", "name": "پرس بالاسینه دمبل", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb6_2", "name": "قفسه سینه سیم‌کش", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb6_3", "name": "زیربغل سیم‌کش از جلو (Lat Pulldown)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb6_4", "name": "زیربغل قایقی با دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwb6_5", "name": "جلوبازو هالتر ایستاده", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwb6_6", "name": "جلوبازو دمبل چکشی", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwc6_0", "name": "پرس سینه هالتر یا دمبل", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwc6_1", "name": "پرس بالاسینه دمبل", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwc6_2", "name": "کراس‌اور یا قفسه سینه دستگاه", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwc6_3", "name": "پشت‌بازو سیم‌کش (با طناب یا میله)", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwc6_4", "name": "پشت‌بازو خوابیده با دمبل یا هالتر (فرانسوی)", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۶۰ ثانیه"}]};
+const DEFAULT_WO={"6": [{"id": "dwd6_0", "name": "پرس سینه هالتر", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwd6_1", "name": "پرس بالاسینه دمبل", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd6_2", "name": "قفسه سینه یا کراس‌اور", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd6_3", "name": "پشت‌بازو سیم‌کش", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwd6_4", "name": "پشت‌بازو خوابیده", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۶۰ ثانیه"}], "0": [{"id": "dwd0_0", "name": "زیربغل سیم‌کش از جلو", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd0_1", "name": "زیربغل قایقی دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd0_2", "name": "زیربغل تک‌دمبل خم", "detail": "۳ ست × ۱۰ (هر دست) · استراحت ۹۰ ثانیه"}, {"id": "dwd0_3", "name": "جلوبازو هالتر ایستاده", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwd0_4", "name": "جلوبازو دمبل چکشی", "detail": "۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}], "2": [{"id": "dwd2_0", "name": "پرس سرشانه دمبل نشسته", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwd2_1", "name": "نشر جانب دمبل", "detail": "۴ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd2_2", "name": "نشر خم دمبل (خلفی)", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd2_3", "name": "شراگز دمبل یا هالتر", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd2_4", "name": "زیرشکم خلبانی + پلانک", "detail": "۳ ست × ۱۵ تا ۲۰ تکرار / ۴۵ ثانیه پلانک · استراحت ۴۵ ثانیه"}], "3": [{"id": "dwd3_0", "name": "اسکوات هالتر یا اسمیت", "detail": "۳ ست × ۸ تا ۱۰ · استراحت ۱۲۰ ثانیه"}, {"id": "dwd3_1", "name": "پرس پا دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd3_2", "name": "پشت‌پا دستگاه", "detail": "۳ ست × ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd3_3", "name": "جلو پا دستگاه", "detail": "۳ ست × ۱۲ تا ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd3_4", "name": "ساق پا ایستاده یا نشسته", "detail": "۴ ست × ۱۵ · استراحت ۶۰ ثانیه"}], "4": [{"id": "dwd4_0", "name": "پرس سینه یا بالاسینه دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd4_1", "name": "لت یا روئینگ دستگاه", "detail": "۳ ست × ۱۰ تا ۱۲ · استراحت ۹۰ ثانیه"}, {"id": "dwd4_2", "name": "نشر جانب با دمبل", "detail": "۳ ست × ۱۵ · استراحت ۶۰ ثانیه"}, {"id": "dwd4_3", "name": "جلوبازو دمبل تناوبی", "detail": "۲ تا ۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}, {"id": "dwd4_4", "name": "پشت‌بازو سیم‌کش", "detail": "۲ تا ۳ ست × ۱۲ · استراحت ۶۰ ثانیه"}]};
+if((S.woVer||0)<4){ // برنامه‌ی تمرینی نسخه‌ی ۴؛ فقط روزهایی که دست‌نخورده‌اند (یا خالی‌اند) جایگزین می‌شن
+  S.wo=S.wo||{};
+  for(let d=0;d<7;d++){const cur=S.wo[d]||[];
+    const untouched=cur.every(x=>(OLD_WO[d]||[]).some(o=>o.id==x.id&&o.name==x.name&&o.detail==x.detail));
+    if(untouched)S.wo[d]=DEFAULT_WO[d]||[]}
+  S.woVer=4;save();
+}
+const U={tab:'home',dd:null,wd:null,fy:null,fm:null,edit:{},del:null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+/* ---- Jalali helpers (via Intl) ---- */
+const PF=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
+const g2j=d=>{const p=Object.fromEntries(PF.formatToParts(d).map(x=>[x.type,x.value]));return{y:+p.year,m:+p.month,d:+p.day}};
+const toISO=d=>d.toISOString().slice(0,10);
+const now=new Date();const TODAY=toISO(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+const iso2d=i=>new Date(i+'T00:00:00Z');
+const j2g=(y,m,d)=>{let t=Date.UTC(y+621,2,21)+((m<=6?(m-1)*31:186+(m-7)*30)+d-1)*864e5;
+  for(let i=0;i<10;i++){const j=g2j(new Date(t));const df=(j.y-y)*372+(j.m-m)*31+(j.d-d);if(!df)break;t-=Math.sign(df)*864e5}return toISO(new Date(t))};
+const jfmt=(i,w)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'UTC',weekday:w?'long':undefined,day:'numeric',month:'long',year:'numeric'}).format(iso2d(i));
+const TJ=g2j(iso2d(TODAY));
+function dsel(id,iso){const j=g2j(iso2d(iso||TODAY));let h='<div class="dt">';
+  h+=`<select id="${id}d">`+Array.from({length:31},(_,i)=>`<option value="${i+1}"${i+1==j.d?' selected':''}>${fa(i+1)}</option>`).join('')+'</select>';
+  h+=`<select id="${id}m">`+JM.map((m,i)=>`<option value="${i+1}"${i+1==j.m?' selected':''}>${m}</option>`).join('')+'</select>';
+  h+=`<select id="${id}y">`+Array.from({length:6},(_,i)=>TJ.y-1+i).map(y=>`<option value="${y}"${y==j.y?' selected':''}>${String(y).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c])}</option>`).join('')+'</select></div>';return h}
+const gd=id=>{let d=+$('#'+id+'d').value,m=+$('#'+id+'m').value;const y=+$('#'+id+'y').value;if(m>6&&d>30&&m<12)d=30;if(m==12&&d>29)d=29;return j2g(y,m,d)};
+const $=s=>document.querySelector(s);
+/* ---- render ---- */
+function render(){
+  $('#today').textContent=jfmt(TODAY,1);
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" class="${U.tab===k?'on':''}">${l}</button>`).join('');
+  $('#view').innerHTML=({home,task,daily,wo,meal,fin,rep:report})[U.tab]();
+}
+const dw=i=>iso2d(i).getUTCDay();
+function chips(sel,act){return '<div class="chips">'+WEEK.map(d=>`<button data-a="${act}" data-k="${d}" class="${sel==d?'on':''}">${DN[d]}</button>`).join('')+'</div>'}
+function empty(t){return `<div class="empty">${t}</div>`}
+/* HOME */
+function home(){
+  const tt=S.tasks.filter(t=>!t.done&&t.date<=TODAY).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const d=dw(TODAY),ex=S.wo[d]||[],ml=(S.msch&&S.msch[d])||[];
+  const ym=g2j(iso2d(TODAY)),fin=S.fin.filter(x=>{const j=g2j(iso2d(x.date));return j.y==ym.y&&j.m==ym.m});
+  const inc=fin.filter(x=>x.type=='in').reduce((a,x)=>a+x.amount,0),out=fin.filter(x=>x.type=='out').reduce((a,x)=>a+x.amount,0);
+  return `<div class="card"><b>یادآوری‌های امروز و عقب‌افتاده</b>${tt.length?tt.map(t=>`<div class="item"><input type="checkbox" data-a="tdone" data-k="${t.id}"><div class="t"><b>${esc(t.title)}</b><small class="${t.date<TODAY?'late':'today'}">${t.date<TODAY?'عقب‌افتاده · ':''}${jfmt(t.date)}${t.time?' · '+t.time.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]):''}</small></div></div>`).join(''):empty('یادآوری‌ای برای امروز نداری ✓')}</div>
+  ${dcard(TODAY)}
+  <div class="card"><b>ورزش امروز (${DN[d]})</b>${ex.length?ex.map(e=>`<div class="item"><input type="checkbox" data-a="wdone" data-k="${e.id}" ${S.wlog[TODAY+e.id]?'checked':''}><div class="t"><b>${esc(e.name)}</b><small>${esc(e.detail)}</small></div></div>`).join(''):empty('برنامه‌ی ورزشی امروز خالیه؛ از تب «ورزش» اضافه کن.')}</div>
+  <div class="card"><b>برنامه‌ی غذا و مکمل امروز</b>${ml.length?` <span class="tag">${fa(ml.filter(x=>S.mlog[TODAY+x.id]).length)} از ${fa(ml.length)}</span>`:''}${ml.length?ml.map(x=>mrow(x,false,false)).join(''):empty('برای امروز چیزی ثبت نشده؛ از تب «غذا» اضافه کن.')}</div>
+  <div class="grid"><div class="card kpi">درآمد این ماه<b class="in">${fa(inc)}</b></div><div class="card kpi">هزینه‌ی این ماه<b class="out">${fa(out)}</b></div><div class="card kpi">مانده<b>${fa(inc-out)}</b></div></div>
+  <div class="empty"><button class="s" data-a="export">دریافت پشتیبان</button> <button class="s" onclick="document.getElementById('imp').click()">بازیابی پشتیبان</button><input type="file" id="imp" accept=".json" hidden></div>`;
+}
+/* TASKS */
+function task(){
+  const e=S.tasks.find(t=>t.id==U.edit.task)||{};
+  const list=[...S.tasks].sort((a,b)=>(a.done-b.done)||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  return `<div class="card"><b>${e.id?'ویرایش یادآوری':'یادآوری جدید'}</b><div class="row" style="margin-top:8px"><input type="text" id="tt" placeholder="عنوان یادآوری…" value="${esc(e.title)}">
+  <div class="f"><label class="k">تاریخ</label>${dsel('td',e.date)}</div><div class="f"><label class="k">ساعت یادآور (اختیاری)</label><input type="time" id="tm" value="${e.time||''}"></div></div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="tsave">${e.id?'ذخیره‌ی تغییرات':'افزودن'}</button>${e.id?'<button data-a="cancel">انصراف</button>':''}</div></div>
+  <div class="card">${list.length?list.map(t=>`<div class="item ${t.done?'done':''}"><input type="checkbox" data-a="tdone" data-k="${t.id}" ${t.done?'checked':''}><div class="t"><b>${esc(t.title)}</b><small class="${!t.done&&t.date<TODAY?'late':!t.done&&t.date==TODAY?'today':''}">${jfmt(t.date,1)}${t.time?' · '+t.time.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]):''}</small></div><button class="s" data-a="tedit" data-k="${t.id}">ویرایش</button><button class="s d" data-a="tdel" data-k="${t.id}">${U.del=='t'+t.id?'مطمئنی؟':'حذف'}</button></div>`).join(''):empty('هنوز یادآوری‌ای ثبت نشده.')}</div>`;
+}
+/* WORKOUT */
+function wo(){
+  const d=U.wd??dw(TODAY);const ex=S.wo[d]||[];const e=ex.find(x=>x.id==U.edit.wo)||{};
+  return chips(d,'wsel')+`<div class="card"><b>${e.id?'ویرایش حرکت':'افزودن حرکت به '+DN[d]}</b><div class="row" style="margin-top:8px"><input type="text" id="wn" placeholder="نام حرکت (مثلاً اسکوات)" value="${esc(e.name)}"><input type="text" id="wd" placeholder="تعداد/زمان (مثلاً ۳×۱۲)" value="${esc(e.detail)}"></div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="wsave">${e.id?'ذخیره':'افزودن'}</button>${e.id?'<button data-a="cancel">انصراف</button>':''}</div></div>
+  <div class="card">${ex.length?ex.map(x=>`<div class="item"><input type="checkbox" data-a="wdone" data-k="${x.id}" ${S.wlog[TODAY+x.id]?'checked':''} ${d!=dw(TODAY)?'disabled':''}><div class="t"><b>${esc(x.name)}</b><small>${esc(x.detail)}</small></div><button class="s" data-a="wedit" data-k="${x.id}">ویرایش</button><button class="s d" data-a="wdel" data-k="${x.id}">${U.del=='w'+x.id?'مطمئنی؟':'حذف'}</button></div>`).join(''):empty('این روز استراحته یا هنوز برنامه‌ای نچیدی.')}</div>
+  <div class="card"><b>قبل از تمرین</b><div class="sub" style="margin:6px 0 0">۵ تا ۱۰ دقیقه تردمیل یا دوچرخه‌ی ملایم + حرکات کششی پویا، قبل از وزنه زدن. استراحت بین ست‌ها: حرکات سنگین و پایه (مثل پرس سینه و اسکوات) ۹۰ تا ۱۲۰ ثانیه؛ حرکات تک‌مفصلی و بازو/سرشانه ۶۰ ثانیه. ساعت تمرین ۲۱:۰۰ تا ۲۲:۱۵. دوشنبه و جمعه استراحت‌اند؛ پنجشنبه تمرین سبک و ترکیبی است.</div></div><div class="sub">تیک‌زدن فقط برای امروز فعاله.</div>`;
+}
+/* DAILY HABITS */
+const DAILY=[['eng','خواندن زبان انگلیسی','چی خوندی؟ (مثلاً اسم مقاله یا کتاب)'],['nov','مطالعه‌ی کتاب داستان','اسم کتاب'],['work','مطالعه‌ی کاری و درسی','چی خوندی؟'],['film','دیدن فیلم و سریال','اسم فیلم یا سریال'],['walk','پیاده‌روی و دوچرخه‌سواری','مسیر یا توضیح'],['music','گوش دادن به موسیقی','اسم آهنگ یا خواننده']];
+const dlist=()=>DAILY.concat((S.dcustom||[]).map(x=>[x.id,x.name,'توضیح (اسم، موضوع…)',true]));
+const dget=(iso,k)=>((S.daily||{})[iso]||{})[k]||{};
+function dset(iso,k,o){S.daily=S.daily||{};const day=(S.daily[iso]=S.daily[iso]||{});day[k]=Object.assign(day[k]||{},o);save()}
+const shift=(iso,n)=>toISO(new Date(iso2d(iso).getTime()+n*864e5));
+function fm(m){m=+m||0;if(m>=60){const h=Math.floor(m/60),r=m%60;return fa(h)+' ساعت'+(r?' و '+fa(r)+' دقیقه':'')}return fa(m)+' دقیقه'}
+const dtotal=iso=>fm(dlist().reduce((a,[k])=>a+(+dget(iso,k).m||0),0));
+function dcard(iso,tools){const n=dlist().filter(([k])=>dget(iso,k).d).length;
+  return `<div class="card"><b>کارهای روزانه</b> <span class="tag">${fa(n)} از ${fa(dlist().length)}</span> <small style="color:var(--soft)">· جمع زمان: <span id="dtot">${dtotal(iso)}</span></small>`
+  +dlist().map(([k,l,ph,cu])=>{const o=dget(iso,k);
+    return `<div class="item ${o.d?'done':''}" style="align-items:flex-start"><input type="checkbox" style="margin-top:4px" data-a="ddone" data-k="${k}" data-dt="${iso}" ${o.d?'checked':''}><div class="t"><b>${l}</b><div class="row" style="margin-top:6px"><input type="text" data-a="dnote" data-k="${k}" data-dt="${iso}" placeholder="${ph}" value="${esc(o.n)}"><input type="number" min="0" inputmode="numeric" data-a="dmin" data-k="${k}" data-dt="${iso}" placeholder="دقیقه" value="${o.m||''}" style="flex:0 0 84px;max-width:84px"></div></div>${tools&&cu?`<button class="s d" data-a="ddel" data-k="${k}">${U.del=='d'+k?'مطمئنی؟':'حذف'}</button>`:''}</div>`}).join('')+`</div>`}
+function daily(){
+  U.dd??=TODAY;const iso=U.dd;
+  const days=Array.from({length:7},(_,i)=>shift(TODAY,-i));
+  const sum=dlist().map(([k,l])=>{const dn=days.filter(d=>dget(d,k).d).length,mn=days.reduce((a,d)=>a+(+dget(d,k).m||0),0);return `<div class="item"><div class="t">${l}</div><span class="tag">${fa(dn)} روز</span><span class="tag">${fm(mn)}</span></div>`}).join('');
+  return `<div class="row" style="margin-bottom:10px;justify-content:space-between"><button class="s" data-a="dprev">روز قبل ›</button><b>${jfmt(iso,1)}</b><button class="s" data-a="dnext">‹ روز بعد</button></div>`
+  +(iso!=TODAY?`<div class="row" style="margin-bottom:10px"><button class="s" data-a="dtoday">برگشت به امروز</button></div>`:'')
+  +dcard(iso,true)+`<div class="card"><b>افزودن کار روزانه‌ی جدید</b><div class="row" style="margin-top:8px"><input type="text" id="dnn" placeholder="مثلاً: مدیتیشن، نوشتن خاطرات…"><button class="p" data-a="dadd">افزودن</button></div></div><div class="card"><b>خلاصه‌ی ۷ روز اخیر</b>${sum}</div>`;
+}
+/* MEAL */
+function mrow(x,tools,dis){const on=S.mlog[TODAY+x.id];
+  return `<div class="item ${on?'done':''}"><input type="checkbox" data-a="mdone" data-k="${x.id}" ${on?'checked':''} ${dis?'disabled':''}><div class="t">${x.time?'<span class="tag">'+esc(x.time)+'</span> ':''}<b>${esc(x.name)}</b>${x.detail?'<small>'+esc(x.detail)+'</small>':''}</div>${tools?`<button class="s" data-a="medit" data-k="${x.id}">ویرایش</button><button class="s d" data-a="mdel" data-k="${x.id}">${U.del=='m'+x.id?'مطمئنی؟':'حذف'}</button>`:''}</div>`}
+function meal(){
+  const d=U.md??dw(TODAY);const L=(S.msch&&S.msch[d])||[];const e=L.find(x=>x.id==U.edit.meal)||{};
+  const done=d==dw(TODAY)?L.filter(x=>S.mlog[TODAY+x.id]).length:0;
+  return chips(d,'msel')+`<div class="card"><b>${e.id?'ویرایش مورد':'افزودن مورد به '+DN[d]}</b><div class="row" style="margin-top:8px"><input type="text" id="mtm" placeholder="ساعت (مثلاً ۱۴:۰۰ تا ۱۴:۳۰)" value="${esc(e.time)}"><input type="text" id="mnm" placeholder="وعده / اقدام" value="${esc(e.name)}"></div>
+  <div class="row" style="margin-top:8px"><input type="text" id="mdt" placeholder="جزئیات دقیق" value="${esc(e.detail)}"></div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="msave">${e.id?'ذخیره':'افزودن'}</button>${e.id?'<button data-a="cancel">انصراف</button>':''}</div></div>
+  <div class="card"><b>برنامه‌ی غذا و مکمل ${DN[d]}</b>${d==dw(TODAY)&&L.length?` <span class="tag">${fa(done)} از ${fa(L.length)}</span>`:''}${L.length?L.map(x=>mrow(x,true,d!=dw(TODAY))).join(''):empty('برای این روز چیزی ثبت نشده.')}</div>
+  <div class="sub">تیک‌زدن فقط برای امروز فعاله.</div>`;
+}
+/* FINANCE */
+function fin(){
+  U.fy??=TJ.y;U.fm??=TJ.m;
+  const e=S.fin.find(x=>x.id==U.edit.fin)||{};
+  const L=S.fin.filter(x=>{const j=g2j(iso2d(x.date));return j.y==U.fy&&j.m==U.fm}).sort((a,b)=>b.date.localeCompare(a.date));
+  const inc=L.filter(x=>x.type=='in').reduce((a,x)=>a+x.amount,0),out=L.filter(x=>x.type=='out').reduce((a,x)=>a+x.amount,0);
+  const by={};L.filter(x=>x.type=='out').forEach(x=>by[x.cat||'سایر']=(by[x.cat||'سایر']||0)+x.amount);
+  return `<div class="row" style="margin-bottom:10px"><select id="fm" data-a="fmon">${JM.map((m,i)=>`<option value="${i+1}"${i+1==U.fm?' selected':''}>${m}</option>`).join('')}</select>
+  <select id="fy" data-a="fmon">${Array.from({length:6},(_,i)=>TJ.y-3+i).map(y=>`<option value="${y}"${y==U.fy?' selected':''}>${fa(y).replace(/٬/g,'')}</option>`).join('')}</select></div>
+  <div class="grid"><div class="card kpi">درآمد<b class="in">${fa(inc)}</b></div><div class="card kpi">هزینه<b class="out">${fa(out)}</b></div><div class="card kpi">مانده<b>${fa(inc-out)}</b></div></div>
+  <div class="card"><b>${e.id?'ویرایش تراکنش':'ثبت درآمد / هزینه'}</b><div class="row" style="margin-top:8px"><select id="ft"><option value="out"${e.type!='in'?' selected':''}>هزینه</option><option value="in"${e.type=='in'?' selected':''}>درآمد</option></select>
+  <input type="number" id="fa" placeholder="مبلغ (تومان)" value="${e.amount||''}"><input type="text" id="fc" list="cats" placeholder="دسته" value="${esc(e.cat)}"><datalist id="cats">${CATS.map(c=>`<option value="${c}">`).join('')}</datalist>
+  <input type="text" id="fn" placeholder="توضیح" value="${esc(e.note)}"></div><div class="row" style="margin-top:8px"><div class="f"><label class="k">تاریخ</label>${dsel('fd',e.date)}</div></div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="fsave">${e.id?'ذخیره':'ثبت'}</button>${e.id?'<button data-a="cancel">انصراف</button>':''}</div></div>
+  ${Object.keys(by).length?`<div class="card"><b>هزینه به تفکیک دسته</b>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div style="margin-top:8px">${esc(c)} <span style="float:left">${fa(v)}</span><div class="bar"><i style="width:${Math.round(v/out*100)}%"></i></div></div>`).join('')}</div>`:''}
+  <div class="card">${L.length?L.map(x=>`<div class="item"><div class="t"><b class="${x.type}">${x.type=='in'?'+':'−'} ${fa(x.amount)}</b> <span class="tag">${esc(x.cat||'سایر')}</span><small>${jfmt(x.date)}${x.note?' · '+esc(x.note):''}</small></div><button class="s" data-a="fedit" data-k="${x.id}">ویرایش</button><button class="s d" data-a="fdel" data-k="${x.id}">${U.del=='f'+x.id?'مطمئنی؟':'حذف'}</button></div>`).join(''):empty('در این ماه تراکنشی ثبت نشده.')}</div>`;
+}
+/* REPORT */
+const PD='۰۱۲۳۴۵۶۷۸۹';
+const num=v=>{v=String(v||'').replace(/[۰-۹]/g,c=>PD.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,،]/g,'.');const x=parseFloat(v);return isFinite(x)?x:NaN};
+const yfa=y=>String(y).replace(/\d/g,c=>PD[c]);
+const fn=(v,d)=>(+v).toLocaleString('fa-IR',{maximumFractionDigits:d??1});
+const pct=x=>fa(Math.round(x*100))+'٪';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sgn=v=>(v>0?'+':v<0?'−':'')+fn(Math.abs(v));
+const BM=[['w','وزن','کیلوگرم'],['waist','دور کمر','سانتی‌متر'],['chest','دور سینه','سانتی‌متر'],['arm','دور بازو','سانتی‌متر'],['thigh','دور ران','سانتی‌متر'],['hip','دور باسن','سانتی‌متر']];
+const bmlist=()=>BM.concat((S.bcustom||[]).map(x=>[x.id,x.name,x.unit||'واحد',true]));
+const bvals=m=>Object.entries((S.body||{})[m]||{}).sort((a,b)=>a[0].localeCompare(b[0]));
+function rperiod(kind,off){
+  const j=g2j(iso2d(TODAY));let start,end;
+  if(kind=='week'){const ws=(dw(TODAY)+1)%7;start=shift(TODAY,-ws+7*off);end=shift(start,6)}
+  else if(kind=='month'){const idx=j.y*12+(j.m-1)+off,y=Math.floor(idx/12),m=((idx%12)+12)%12+1,ny=m==12?y+1:y,nm=m==12?1:m+1;start=j2g(y,m,1);end=shift(j2g(ny,nm,1),-1)}
+  else{const y=j.y+off;start=j2g(y,1,1);end=shift(j2g(y+1,1,1),-1)}
+  const days=[];for(let d=start;d<=end;d=shift(d,1))days.push(d);
+  const sj=g2j(iso2d(start));
+  const label=kind=='week'?jfmt(start)+' تا '+jfmt(end):kind=='month'?JM[sj.m-1]+' '+yfa(sj.y):'سال '+yfa(sj.y);
+  return {kind,start,end,days,ed:days.filter(d=>d<=TODAY),label};
+}
+const hfrac=iso=>{const L=dlist();return L.length?L.filter(([k])=>dget(iso,k).d).length/L.length:null};
+const wfrac=iso=>{const ex=S.wo[dw(iso)]||[];return ex.length?ex.filter(e=>S.wlog[iso+e.id]).length/ex.length:null};
+const mfrac=iso=>{const L=(S.msch||{})[dw(iso)]||[];return L.length?L.filter(x=>(S.mlog||{})[iso+x.id]).length/L.length:null};
+const dscore=iso=>{const p=[hfrac(iso),wfrac(iso),mfrac(iso)].filter(x=>x!=null);return p.length?avg(p):0};
+function bars(items){const n=items.length,gap=n>20?2:5;
+  return `<div style="display:flex;gap:${gap}px;align-items:flex-end;height:90px">`+items.map(x=>`<div style="flex:1;min-width:0;height:100%;display:flex;align-items:flex-end"><div title="${esc(x.t||'')}" style="width:100%;height:${x.v==null?2:Math.max(4,Math.round(x.v*100))}%;background:${x.v==null?'var(--line)':'var(--pri)'};border-radius:3px 3px 0 0;opacity:${x.v==null?1:(.35+.65*x.v).toFixed(2)}"></div></div>`).join('')+`</div>`
+   +`<div style="display:flex;gap:${gap}px;margin-top:3px">`+items.map((x,i)=>`<div style="flex:1;min-width:0;text-align:center;font-size:10px;color:var(--soft)">${n<=12||i%5==0?x.l:''}</div>`).join('')+`</div>`}
+function heat(P,statusFn){
+  const first=P.days[0],pad=(dw(first)+1)%7,SH=['ش','ی','د','س','چ','پ','ج'];
+  let h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'+SH.map(x=>`<div style="text-align:center;font-size:11px;color:var(--soft)">${x}</div>`).join('')+Array.from({length:pad},()=>'<div></div>').join('');
+  P.days.forEach(d=>{const st=d>TODAY?null:statusFn(d);const bg=st=='full'?'var(--good)':st=='part'?'var(--warn)':st=='none'?'var(--line)':'transparent';
+    h+=`<div title="${jfmt(d,1)}" style="aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;background:${bg};color:${st=='full'||st=='part'?'#fff':'var(--soft)'};${st?'':'border:1px dashed var(--line)'}">${fa(g2j(iso2d(d)).d)}</div>`});
+  return h+'</div>'}
+function report(){
+  U.rk??='week';U.ro??=0;U.rs??='sum';
+  const P=rperiod(U.rk,U.ro);
+  const top=`<div class="chips">${[['week','هفته'],['month','ماه'],['year','سال']].map(([k,l])=>`<button data-a="rk" data-k="${k}" class="${U.rk==k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-bottom:10px;justify-content:space-between"><button class="s" data-a="rprev">قبلی ›</button><b style="text-align:center;flex:1">${P.label}</b><button class="s" data-a="rnext" ${U.ro>=0?'disabled':''}>‹ بعدی</button></div>
+  <div class="chips">${[['sum','خلاصه'],['hab','کارهای روزانه'],['fit','ورزش و غذا'],['body','وزن و بدن']].map(([k,l])=>`<button data-a="rsec" data-k="${k}" class="${U.rs==k?'on':''}">${l}</button>`).join('')}</div>`;
+  return top+({sum:rsum,hab:rhab,fit:rfit,body:rbody})[U.rs](P);
+}
+function rsum(P){
+  const ed=P.ed;if(!ed.length)return empty('این بازه هنوز شروع نشده.');
+  const sc=ed.map(dscore),active=sc.filter(x=>x>0).length;
+  const planned=ed.filter(d=>(S.wo[dw(d)]||[]).length),full=planned.filter(d=>wfrac(d)==1).length;
+  const tk=S.tasks.filter(t=>t.date>=P.start&&t.date<=P.end),tkd=tk.filter(t=>t.done).length;
+  const fl=S.fin.filter(x=>x.date>=P.start&&x.date<=P.end),inc=fl.filter(x=>x.type=='in').reduce((a,x)=>a+x.amount,0),out=fl.filter(x=>x.type=='out').reduce((a,x)=>a+x.amount,0);
+  const mins=ed.reduce((a,d)=>a+dlist().reduce((b,[k])=>b+(+dget(d,k).m||0),0),0);
+  const wv=bvals('w').filter(([d])=>d>=P.start&&d<=P.end);
+  let wtxt='—';if(wv.length){const prev=bvals('w').filter(([d])=>d<P.start).pop();const base=prev?prev[1]:wv[0][1],last=wv[wv.length-1][1];wtxt=fn(last)+' <small style="display:inline;color:var(--soft)">('+sgn(last-base)+')</small>'}
+  let items;
+  if(P.kind=='year'){const by={};P.days.forEach(d=>{const m=g2j(iso2d(d)).m;(by[m]=by[m]||[]).push(d)});
+    items=Object.keys(by).map(m=>{const e=by[m].filter(d=>d<=TODAY);return {v:e.length?avg(e.map(dscore)):null,l:fa(m),t:JM[m-1]+' · '+(e.length?pct(avg(e.map(dscore))):'—')}})}
+  else items=P.days.map(d=>({v:d>TODAY?null:dscore(d),l:fa(g2j(iso2d(d)).d),t:jfmt(d,1)+' · '+(d>TODAY?'—':pct(dscore(d)))}));
+  const K=(t,v)=>`<div class="card kpi">${t}<b>${v}</b></div>`;
+  return `<div class="grid">${K('میانگین انجام روزانه',pct(avg(sc)))}${K('روزهای فعال',fa(active)+' از '+fa(ed.length))}${K('تمرین کامل',fa(full)+' از '+fa(planned.length))}${K('زمان کارهای روزانه',fm(mins))}${K('یادآوری انجام‌شده',fa(tkd)+' از '+fa(tk.length))}${K('وزن',wtxt)}</div>
+  <div class="card"><b>${P.kind=='year'?'میانگین انجام در هر ماه':'انجام هر روز'}</b><div class="sub" style="margin:2px 0 8px">ترکیبی از کارهای روزانه، ورزش و برنامه‌ی غذا و مکمل</div>${bars(items)}</div>
+  <div class="grid"><div class="card kpi">درآمد<b class="in">${fa(inc)}</b></div><div class="card kpi">هزینه<b class="out">${fa(out)}</b></div><div class="card kpi">مانده<b>${fa(inc-out)}</b></div></div>`;
+}
+function rhab(P){
+  const ed=P.ed;if(!ed.length)return empty('این بازه هنوز شروع نشده.');
+  return dlist().map(([k,l])=>{
+    let dn=0,mn=0,md=0;const names={};
+    ed.forEach(d=>{const o=dget(d,k);if(o.d)dn++;const m=+o.m||0;mn+=m;if(m>0)md++;const n=(o.n||'').trim();if(n){const x=names[n]=names[n]||{c:0,m:0};x.c++;x.m+=m}});
+    const list=Object.entries(names).sort((a,b)=>b[1].c-a[1].c||b[1].m-a[1].m);
+    return `<div class="card"><b>${esc(l)}</b><div class="row" style="margin-top:6px"><span class="tag">${fa(dn)} روز از ${fa(ed.length)}</span><span class="tag">${fm(mn)}</span>${md?`<span class="tag">میانگین ${fm(Math.round(mn/md))} در روز</span>`:''}</div>
+    <div class="bar"><i style="width:${Math.round(dn/ed.length*100)}%"></i></div>
+    ${list.length?`<details><summary>${fa(list.length)} مورد ثبت‌شده</summary>${list.slice(0,40).map(([n,x])=>`<div class="item"><div class="t">${esc(n)}<small>${fa(x.c)} بار${x.m?' · '+fm(x.m):''}</small></div></div>`).join('')}</details>`:''}</div>`}).join('');
+}
+function rfit(P){
+  const ed=P.ed;if(!ed.length)return empty('این بازه هنوز شروع نشده.');
+  const planned=ed.filter(d=>(S.wo[dw(d)]||[]).length);
+  const st=d=>{const f=wfrac(d);return f==null?'rest':f==1?'full':f>0?'part':'none'};
+  const full=planned.filter(d=>st(d)=='full').length,part=planned.filter(d=>st(d)=='part').length,none=planned.length-full-part;
+  const exDone=ed.reduce((a,d)=>a+((S.wo[dw(d)]||[]).filter(e=>S.wlog[d+e.id]).length),0);
+  const md=ed.filter(d=>mfrac(d)!=null),mav=avg(md.map(mfrac)),good=md.filter(d=>mfrac(d)>=.8).length;
+  const agg={};ed.forEach(d=>{((S.msch||{})[dw(d)]||[]).forEach(x=>{const a=agg[x.name]=agg[x.name]||{n:0,d:0};a.n++;if((S.mlog||{})[d+x.id])a.d++})});
+  const al=Object.entries(agg).map(([n,a])=>[n,a.d/a.n,a.d,a.n]).sort((a,b)=>a[1]-b[1]);
+  return `<div class="card"><b>ورزش</b><div class="row" style="margin-top:6px"><span class="tag">کامل: ${fa(full)}</span><span class="tag">ناقص: ${fa(part)}</span><span class="tag">انجام‌نشده: ${fa(none)}</span><span class="tag">${fa(exDone)} حرکت تیک‌خورده</span></div>
+  ${P.kind!='year'?`<div style="margin-top:10px">${heat(P,d=>{const s=st(d);return s=='rest'?null:s})}</div><div class="sub" style="margin:8px 0 0">سبز: کامل · نارنجی: ناقص · خاکستری: انجام نشد · خالی: استراحت یا آینده</div>`:''}</div>
+  <div class="card"><b>غذا و مکمل</b><div class="row" style="margin-top:6px"><span class="tag">میانگین رعایت: ${pct(mav)}</span><span class="tag">${fa(good)} روز با ۸۰٪ یا بیشتر</span></div>
+  ${al.length?`<details open><summary>رعایت هر مورد (از کم به زیاد)</summary>${al.slice(0,12).map(([n,f,d,t])=>`<div style="margin-top:8px">${esc(n)} <span style="float:left;color:var(--soft)">${fa(d)} از ${fa(t)}</span><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>`).join('')}</details>`:''}</div>
+  <div class="sub">تیک‌های ورزش و غذا از روزی که ثبت می‌کنی حساب می‌شن؛ روزهای قبلش صفر نشون داده می‌شه.</div>`;
+}
+function lineChart(P,pts,unit){
+  const W=300,H=96,pd=16,vs=pts.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),n=Math.max(P.days.length-1,1);
+  const X=iso=>W-pd-(P.days.indexOf(iso)/n)*(W-2*pd),Y=v=>H-pd-((v-mn)/((mx-mn)||1))*(H-2*pd);
+  const line=pts.length>1?`<polyline fill="none" stroke="var(--pri)" stroke-width="2" points="${pts.map(([d,v])=>X(d).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px"><line x1="${pd}" x2="${W-pd}" y1="${H-pd+4}" y2="${H-pd+4}" stroke="var(--line)"/>${line}${pts.map(([d,v])=>`<circle cx="${X(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="var(--pri)"><title>${jfmt(d)}: ${fn(v)} ${unit}</title></circle>`).join('')}<text x="2" y="${Y(mx)+3}" font-size="9" fill="var(--soft)">${fn(mx)}</text>${mx!=mn?`<text x="2" y="${Y(mn)+3}" font-size="9" fill="var(--soft)">${fn(mn)}</text>`:''}</svg>`}
+function rbody(P){
+  S.body=S.body||{};
+  const cards=bmlist().map(([m,name,unit,cu])=>{
+    const all=bvals(m),inp=all.filter(([d])=>d>=P.start&&d<=P.end);
+    let body;
+    if(!all.length)body=`<div class="sub" style="margin:6px 0 0">هنوز چیزی ثبت نشده.</div>`;
+    else{const last=all[all.length-1];
+      let t=`<div class="row" style="margin-top:6px"><span class="tag">آخرین: ${fn(last[1])} ${unit} (${jfmt(last[0])})</span>`;
+      if(inp.length){const prev=all.filter(([d])=>d<P.start).pop(),base=prev?prev[1]:inp[0][1],l=inp[inp.length-1][1];const vs=inp.map(x=>x[1]);
+        t+=`<span class="tag">تغییر در بازه: ${sgn(l-base)}</span><span class="tag">کمترین ${fn(Math.min(...vs))}</span><span class="tag">بیشترین ${fn(Math.max(...vs))}</span>`}
+      if(m=='w'&&S.bgoal>0)t+=`<span class="tag">تا هدف: ${sgn(last[1]-S.bgoal)} ${unit}</span>`;
+      t+='</div>';
+      body=t+(inp.length?lineChart(P,inp,unit)+`<details><summary>${fa(inp.length)} ثبت در این بازه</summary>${inp.slice().reverse().map(([d,v])=>`<div class="item"><div class="t"><b>${fn(v)}</b> ${unit}<small>${jfmt(d)}</small></div><button class="s d" data-a="bdel" data-k="${m}|${d}">${U.del=='b'+m+'|'+d?'مطمئنی؟':'حذف'}</button></div>`).join('')}</details>`:`<div class="sub" style="margin:8px 0 0">در این بازه چیزی ثبت نشده.</div>`)}
+    return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(name)}</b>${cu?`<button class="s d" data-a="bmdel" data-k="${m}">${U.del=='bm'+m?'مطمئنی؟':'حذف شاخص'}</button>`:''}</div>${body}${m=='w'?`<div class="row" style="margin-top:10px"><label class="k" style="margin:0">هدف وزن (${unit}):</label><input type="text" inputmode="decimal" id="bgoal" data-a="bgoal" placeholder="اختیاری" value="${S.bgoal>0?S.bgoal:''}" style="flex:0 0 100px"></div>`:''}</div>`}).join('');
+  return `<div class="card"><b>ثبت اندازه‌ی جدید</b><div class="row" style="margin-top:8px"><select id="bm">${bmlist().map(([m,n,u])=>`<option value="${m}">${esc(n)} (${esc(u)})</option>`).join('')}</select><input type="text" inputmode="decimal" id="bv" placeholder="مقدار (مثلاً ۷۲٫۵)"></div>
+  <div class="row" style="margin-top:8px"><div class="f"><label class="k">تاریخ</label>${dsel('bd',TODAY)}</div></div>
+  <div class="row" style="margin-top:8px"><button class="p" data-a="badd">ثبت</button></div></div>${cards}
+  <div class="card"><b>افزودن شاخص جدید</b><div class="row" style="margin-top:8px"><input type="text" id="bmn" placeholder="اسم (مثلاً دور مچ)"><input type="text" id="bmu" placeholder="واحد (مثلاً سانتی‌متر)"><button class="p" data-a="bmadd">افزودن</button></div></div>`;
+}
+/* ---- actions ---- */
+function del(p,arr,id){if(U.del==p+id){S[arr]=S[arr].filter(x=>x.id!=id);U.del=null;save()}else{U.del=p+id;setTimeout(()=>{U.del=null;render()},3000)}render()}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b||b.tagName=='TEXTAREA'||b.tagName=='SELECT'||(b.tagName=='INPUT'&&b.type!='checkbox'))return;
+  const a=b.dataset.a,k=b.dataset.k;
+  try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(e){}
+  if(a=='tab'){U.tab=k;U.edit={}}
+  else if(a=='cancel')U.edit={};
+  else if(a=='tdone'){const t=S.tasks.find(x=>x.id==k);t.done=!t.done;save()}
+  else if(a=='tedit'){U.edit.task=k;scrollTo(0,0)}
+  else if(a=='tdel')return del('t','tasks',k);
+  else if(a=='tsave'){const title=$('#tt').value.trim();if(!title)return;const o={title,date:gd('td'),time:$('#tm').value,n:0};
+    if(U.edit.task)Object.assign(S.tasks.find(x=>x.id==U.edit.task),o);else S.tasks.push({id:uid(),done:false,...o});U.edit={};save()}
+  else if(a=='wsel')U.wd=+k;
+  else if(a=='wdone'){const id=TODAY+k;S.wlog[id]?delete S.wlog[id]:S.wlog[id]=1;save()}
+  else if(a=='wedit'){U.edit.wo=k}
+  else if(a=='wdel'){const d=U.wd??dw(TODAY);if(U.del=='w'+k){S.wo[d]=S.wo[d].filter(x=>x.id!=k);U.del=null;save()}else{U.del='w'+k;setTimeout(()=>{U.del=null;render()},3000)}}
+  else if(a=='wsave'){const d=U.wd??dw(TODAY),name=$('#wn').value.trim();if(!name)return;(S.wo[d]??=[]);
+    if(U.edit.wo)Object.assign(S.wo[d].find(x=>x.id==U.edit.wo),{name,detail:$('#wd').value});else S.wo[d].push({id:uid(),name,detail:$('#wd').value});U.edit={};save()}
+  else if(a=='mdone'){const id=TODAY+k;S.mlog[id]?delete S.mlog[id]:S.mlog[id]=1;save()}
+  else if(a=='medit'){U.edit.meal=k}
+  else if(a=='mdel'){const d=U.md??dw(TODAY);if(U.del=='m'+k){S.msch[d]=S.msch[d].filter(x=>x.id!=k);U.del=null;save()}else{U.del='m'+k;setTimeout(()=>{U.del=null;render()},3000)}}
+  else if(a=='msave'){const d=U.md??dw(TODAY),name=$('#mnm').value.trim();if(!name)return;(S.msch[d]??=[]);const o={time:$('#mtm').value.trim(),name,detail:$('#mdt').value.trim()};
+    if(U.edit.meal)Object.assign(S.msch[d].find(x=>x.id==U.edit.meal),o);else S.msch[d].push({id:uid(),...o});U.edit={};save()}
+  else if(a=='msel')U.md=+k;
+  else if(a=='fedit'){U.edit.fin=k;scrollTo(0,0)}
+  else if(a=='fdel')return del('f','fin',k);
+  else if(a=='fsave'){const amount=+$('#fa').value;if(!amount)return;const o={type:$('#ft').value,amount,cat:$('#fc').value.trim(),note:$('#fn').value.trim(),date:gd('fd')};
+    if(U.edit.fin)Object.assign(S.fin.find(x=>x.id==U.edit.fin),o);else S.fin.push({id:uid(),...o});U.edit={};save()}
+  else if(a=='dadd'){const n=$('#dnn').value.trim();if(!n)return;S.dcustom=S.dcustom||[];S.dcustom.push({id:'c'+uid(),name:n});save()}
+  else if(a=='ddel'){if(U.del=='d'+k){S.dcustom=(S.dcustom||[]).filter(x=>x.id!=k);U.del=null;save()}else{U.del='d'+k;setTimeout(()=>{U.del=null;render()},3000)}}
+  else if(a=='ddone'){const iso=b.dataset.dt;dset(iso,k,{d:!dget(iso,k).d})}
+  else if(a=='dprev')U.dd=shift(U.dd??TODAY,-1);
+  else if(a=='dnext')U.dd=shift(U.dd??TODAY,1);
+  else if(a=='dtoday')U.dd=TODAY;
+  else if(a=='rk'){U.rk=k;U.ro=0}
+  else if(a=='rprev')U.ro=(U.ro||0)-1;
+  else if(a=='rnext'){if((U.ro||0)<0)U.ro++}
+  else if(a=='rsec')U.rs=k;
+  else if(a=='badd'){const m=$('#bm').value,v=num($('#bv').value);if(!(v>0))return;S.body=S.body||{};(S.body[m]=S.body[m]||{})[gd('bd')]=v;save()}
+  else if(a=='bdel'){const [m,iso]=k.split('|');if(U.del=='b'+k){if(S.body&&S.body[m])delete S.body[m][iso];U.del=null;save()}else{U.del='b'+k;setTimeout(()=>{U.del=null;render()},3000)}}
+  else if(a=='bmadd'){const n=$('#bmn').value.trim();if(!n)return;S.bcustom=S.bcustom||[];S.bcustom.push({id:'b'+uid(),name:n,unit:$('#bmu').value.trim()||'واحد'});save()}
+  else if(a=='bmdel'){if(U.del=='bm'+k){S.bcustom=(S.bcustom||[]).filter(x=>x.id!=k);if(S.body)delete S.body[k];U.del=null;save()}else{U.del='bm'+k;setTimeout(()=>{U.del=null;render()},3000)}}
+  else if(a=='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='life-planner-backup.json';l.click()}
+  render();
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.dataset.a=='bgoal'){const v=num(t.value);S.bgoal=v>0?v:null;save()}
+  else if(t.dataset.a=='dnote'){dset(t.dataset.dt,t.dataset.k,{n:t.value.trim()})}
+  else if(t.dataset.a=='dmin'){dset(t.dataset.dt,t.dataset.k,{m:Math.max(0,Math.round(+t.value)||0)});const el=document.getElementById('dtot');if(el)el.textContent=dtotal(t.dataset.dt)}
+  else if(t.dataset.a=='fmon'){U.fm=+$('#fm').value;U.fy=+$('#fy').value;render()}
+  else if(t.dataset.a=='mtxt'){const d=U.md??dw(TODAY);(S.meal[d]??={})[t.dataset.k]=t.value;save()}
+  else if(t.id=='imp'&&t.files[0]){t.files[0].text().then(x=>{try{S=Object.assign({tasks:[],wo:{},wlog:{},meal:{},fin:[]},JSON.parse(x));seedMeals();save();render()}catch(e){}})}
+});
+/* ---- reminders (while the page is open) ---- */
+function remind(){
+  const hh=new Date().toTimeString().slice(0,5);let hit=null;
+  S.tasks.forEach(t=>{if(!t.done&&!t.n&&t.time&&(t.date<TODAY||(t.date==TODAY&&t.time<=hh))){t.n=1;hit=t}});
+  if(hit){save();const a=$('#alert');a.textContent='⏰ یادآور: '+hit.title;a.style.display='block';setTimeout(()=>a.style.display='none',9000);
+    try{if(window.Notification&&Notification.permission=='granted')new Notification('یادآور',{body:hit.title})}catch(e){}}
+}
+setInterval(remind,20000);remind();
+render();
+</script>
+</body>
+</html>
