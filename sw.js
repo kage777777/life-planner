@@ -1,4 +1,4 @@
-const CACHE_NAME = 'life-planner-cache-v3';
+const CACHE_NAME = 'life-planner-cache-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
